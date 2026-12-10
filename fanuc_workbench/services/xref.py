@@ -29,14 +29,19 @@ def canonical_token(raw: str) -> str:
     return raw
 
 
-def _access_for(line: str, token: str) -> str:
-    clean = re.sub(r"\s+", "", line.upper())
-    tok = re.sub(r"\s+", "", token.upper())
-    if re.search(re.escape(tok) + r"\s*=", clean): return 'Write'
-    if re.search(r"=\s*" + re.escape(tok), clean): return 'Read'
-    if tok.startswith(('DO[','RO[','AO[','GO[','UO[')) and '=' in clean and clean.find(tok) < clean.find('='): return 'Write'
+def _access_for(line: str, token: str, start: int | None = None) -> str:
+    # Equality in IF/WAIT/SELECT is a comparison, not an assignment. Match only
+    # statement destinations, including an action after a conditional comma.
+    target = r"(?:R|PR|SR|AR|DI|DO|GI|GO|AI|AO|RI|RO|UI|UO|F)\s*\[\s*\d+(?:\s*,\s*\d+)?\s*\]"
+    assignments = list(re.finditer(
+        r"(?:^\s*(?:\d+\s*:\s*)?|,\s*)(?P<target>" + target + r")\s*=(?!=)", line, re.I))
+    for assignment in assignments:
+        if ((start is not None and start == assignment.start('target')) or
+                (start is None and canonical_token(token) == canonical_token(assignment.group('target')))):
+            return 'Write'
+    if assignments or re.match(r"^\s*(?:\d+\s*:\s*)?(?:IF|WAIT|SELECT)\b", line, re.I):
+        return 'Read'
     return 'Read/Use'
-
 
 def build_xref(root: Path) -> list[Reference]:
     refs: list[Reference] = []
@@ -52,7 +57,7 @@ def build_xref(root: Path) -> list[Reference]:
         for n,line in enumerate(lines,1):
             for m in TOKEN_RE.finditer(line):
                 token = canonical_token(m.group(0))
-                refs.append(Reference(token,path,program,n,_access_for(line,m.group(0)),line.strip()))
+                refs.append(Reference(token,path,program,n,_access_for(line,m.group(0),m.start()),line.strip()))
     return refs
 
 
