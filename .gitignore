@@ -18,6 +18,8 @@
 /plugins/fanuc-mcp-server/runtime.json
 __pycache__/
 *.py[cod]
+*.before_program_edit
+*.before_comment_edit
 
 *.egg-info/
 .fanuc-policy-history/

@@ -1,5 +1,16 @@
 # Changelog
 
+## 26.1210.131714 - Windows desktop distribution
+
+- Add a self-contained Windows x64 desktop executable and portable ZIP build,
+  with dependency notices, checksums and an offline package verification mode.
+- Add a synthetic saved-backup walkthrough, a 24-second GUI animation, a large
+  application screenshot, an editable project wordmark and a GitHub social card.
+- Correct cross-reference access labels for IF/WAIT/SELECT conditions, assignment
+  destinations and repeated register references on the right-hand side.
+- Keep MCP/plugin setup and native/controller acceptance separate from the
+  desktop distribution. Existing installed profiles and policies are unchanged.
+
 ## Unreleased
 
 - Add opt-in cooperative idle-child retirement for the standalone offline

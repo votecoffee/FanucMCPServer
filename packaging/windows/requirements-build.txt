@@ -1,0 +1,4 @@
+# Python 3.14 support starts with PyInstaller 6.16.
+PyInstaller>=6.16,<7
+Pillow>=11
+jsonschema>=4.23

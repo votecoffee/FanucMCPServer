@@ -1,11 +1,60 @@
 # FanucMCPServer
 
-MCP server and desktop workbench for FANUC robot files, diagnostics, and reviewed changes.
+<img src="docs/brand/logo.svg" alt="FanucMCPServer project logo" width="650">
 
-Connect a compatible chat client or Python application to shared FANUC file,
-backup and analysis services. The optional desktop interface uses the same
-services. A stable MCP host supports feature extensions that can be reloaded
-within an existing session.
+Windows workbench and MCP services for FANUC robot files, backups, logic analysis,
+diagnostics and reviewed changes.
+
+**[Download Windows x64](https://github.com/votecoffee/FanucMCPServer/releases/download/v26.1210.131714/FanucMCPServer-26.1210.131714-windows-x64.exe)** ·
+[Portable ZIP with examples and licenses](https://github.com/votecoffee/FanucMCPServer/releases/download/v26.1210.131714/FanucMCPServer-26.1210.131714-windows-x64-portable.zip) ·
+[All releases](https://github.com/votecoffee/FanucMCPServer/releases)
+
+![FanucMCPServer desktop showing LS program cross-references](docs/media/application.png)
+
+*The actual desktop app with the included synthetic saved-backup example.
+[Watch the 24-second walkthrough](#offline-pipeline-demo).*
+
+Connect a compatible chat client or Python application to shared file, backup
+and analysis services, or use the desktop directly. MCP/native integration is
+under development; physical-controller and native program deployment acceptance
+remain pending. [Capabilities and limits](#capabilities-and-limits)
+
+## Table of Contents
+
+- [Background](#background)
+- [Install](#install)
+- [Usage](#usage)
+- [Offline pipeline demo](#offline-pipeline-demo)
+- [Capabilities and limits](#capabilities-and-limits)
+- [Documentation](#documentation)
+- [Development](#development)
+- [API](#api)
+- [Maintainers](#maintainers)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Background
+
+Robot troubleshooting often involves collecting controller files, comparing
+backups and reviewing edits across several tools. FanucMCPServer exposes those
+operations through shared Python services, an MCP adapter and a PySide6 desktop
+application. FTP/SFTP provide file transport; an optional installed FANUC Robot
+Object provider adds native controller data over TCP, including indexed user
+frame and tool offsets via [the Workbench CLI](docs/LOCAL_CLI.md).
+
+The MCP host owns configured targets, credentials, retained evidence, approval
+and readback. Reloadable Python workers supply analyses and change proposals
+behind a versioned operation catalog. Compatible feature updates use
+`reload_extensions` in the current MCP session. Host schemas, policy or plugin
+metadata changes require the corresponding host/client update.
+
+The host supports [bounded concurrent requests](docs/REQUEST_CONCURRENCY.md),
+with parallel access to independent controllers and serialized preflight,
+changes and readback for each configured host. Status/cancellation calls have
+their own worker lane; existing approval and single-use change plans still apply.
+
+<details>
+<summary>Runtime, MCP and native integration status</summary>
 
 The repository and application are named **FanucMCPServer**. The Python
 distribution is `fanuc-mcp-server`; the `fanuc_workbench` import namespace and
@@ -30,7 +79,7 @@ before staging. Fresh native selection still requires explicit publication.
 The MCP/native integration is under development; physical-controller acceptance
 and native program deployment validation remain pending.
 
-The current source checkpoint is **26.1104.141415** (America/New_York). App,
+The current source checkpoint is **26.1210.131714** (America/New_York). App,
 package and standalone plugin versions share this fixed timestamp. See
 [release versioning](docs/RELEASE_VERSIONING.md) for canonical package identities,
 leading-zero normalization and the stamp-once release procedure.
@@ -65,40 +114,20 @@ adds pinned MakeTP/PrintTP preparation, single-use compilation and diagnostics
 without controller or GUI access. It is a candidate for a coordinated native
 pilot; source changes do not migrate the installed offline profile.
 
-## Table of Contents
-
-- [Background](#background)
-- [Install](#install)
-- [Usage](#usage)
-- [Capabilities and limits](#capabilities-and-limits)
-- [Documentation](#documentation)
-- [Development](#development)
-- [API](#api)
-- [Maintainers](#maintainers)
-- [Contributing](#contributing)
-- [License](#license)
-
-## Background
-
-Robot troubleshooting often involves collecting controller files, comparing
-backups and reviewing edits across several tools. FanucMCPServer exposes those
-operations through shared Python services, an MCP adapter and a PySide6 desktop
-application. FTP/SFTP provide file transport; an optional installed FANUC Robot
-Object provider adds native controller data over TCP, including indexed user
-frame and tool offsets via [the Workbench CLI](docs/LOCAL_CLI.md).
-
-The MCP host owns configured targets, credentials, retained evidence, approval
-and readback. Reloadable Python workers supply analyses and change proposals
-behind a versioned operation catalog. Compatible feature updates use
-`reload_extensions` in the current MCP session. Host schemas, policy or plugin
-metadata changes require the corresponding host/client update.
-
-The host supports [bounded concurrent requests](docs/REQUEST_CONCURRENCY.md),
-with parallel access to independent controllers and serialized preflight,
-changes and readback for each configured host. Status/cancellation calls have
-their own worker lane; existing approval and single-use change plans still apply.
+</details>
 
 ## Install
+
+### Windows download
+
+Download the executable or portable ZIP above. Extract the ZIP and double-click
+`FanucMCPServer-26.1210.131714-windows-x64.exe`. Python and Qt are bundled. The ZIP includes
+synthetic examples, the MIT license and dependency notices. These desktop builds
+are unsigned. See [Windows distribution](docs/WINDOWS_DISTRIBUTION.md) for
+checksums, package verification, scope and reproducible build instructions.
+MCP/plugin setup continues through the source installers below.
+
+### From source
 
 Windows entry points in this checkout:
 
@@ -210,6 +239,15 @@ updating the shortcut after moving an installation.
 Existing installations should follow the [upgrade notes](docs/ROBOT_PLUGIN_SETUP.md#name-change-and-existing-installations).
 
 ## Usage
+
+### Offline pipeline demo
+
+![24-second offline pipeline: inspect LS, trace signals, follow calls and compare revisions](docs/media/offline-pipeline.gif)
+
+Open a saved backup, inspect LS code, trace I/O/register references, follow
+subprogram dependencies and compare two revisions. This 24-second animation
+uses actual GUI/service results from the [included synthetic examples](examples/demo).
+No controller connection is involved.
 
 ### Standalone Windows middleware
 
@@ -402,6 +440,8 @@ it requires a compatible controller service/options and never changes assignment
 
 ## Documentation
 
+- [Windows downloads and reproducible builds](docs/WINDOWS_DISTRIBUTION.md)
+- [Project artwork and media regeneration](docs/brand/README.md)
 - [Desktop connections, layouts, PLC imports and policy creation](docs/DESKTOP_GUIDE.md)
 - [MCP setup, tools and Python API](docs/ROBOT_BRIDGE.md)
 - [Headless plugin installation and upgrades](docs/ROBOT_PLUGIN_SETUP.md)
